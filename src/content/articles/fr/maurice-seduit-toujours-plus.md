@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /articles/c88e7e7effe4
 title: Maurice séduit toujours plus
 date: 2026-12-02T17:11:00
 category: News

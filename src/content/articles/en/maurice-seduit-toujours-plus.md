@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /articles/c88e7e7effe4
 title: Mauritius continues to grow in popularity
 date: 2026-12-02T17:11:00
 category: News
