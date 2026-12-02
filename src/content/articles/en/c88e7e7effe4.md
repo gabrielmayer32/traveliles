@@ -1,6 +1,6 @@
 ---
 title: Mauritius continues to grow in popularity
-date: 2026-12-02T16:57:00
+date: 2026-12-02T17:11:00
 category: News
 cover: /images/uploads/Gris-Gris - Souillac, dans le sud de l'île (Photo - Lucie Lagesse Mayer).webp
 excerpt: ''
