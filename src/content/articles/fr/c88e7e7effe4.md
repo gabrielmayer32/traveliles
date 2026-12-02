@@ -1,5 +1,5 @@
 ---
-title: ''
+title: Maurice séduit toujours plus
 date: 2026-12-02T16:57:00
 category: News
 cover: /images/uploads/Gris-Gris - Souillac, dans le sud de l'île (Photo - Lucie Lagesse Mayer).webp
