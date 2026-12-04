@@ -2,7 +2,7 @@
 title: Airlink pose ses valises à Moka
 date: 2026-12-04T15:37:00
 category: News
-cover: /images/uploads/Embraer - Airlink à Maurice (Photo - Airlink).webp
+cover: /images/uploads/Embraer Airlink à Maurice (Photo - Airlink).webp
 excerpt: ''
 author: Travel-Îles
 tags: []
@@ -38,8 +38,6 @@ Parmi les invités du vol inaugural, Lerisa April, épouse du Haut-Commissaire d
 Fondée en 1992, Airlink exploite une flotte de 74 appareils Embraer et dessert l'Afrique australe, l'océan Indien et l'île de Sainte-Hélène. À Maurice, elle vise aussi bien le tourisme de loisirs que les voyages d'affaires, les PME, le secteur MICE (séminaires, incentives, congrès), le tourisme sportif et les visites aux proches. Son objectif : nourrir des échanges dans les deux sens, en amenant des visiteurs sud-africains vers l'île et en ouvrant l'Afrique australe aux Mauriciens.
 
 « Notre ambition est de devenir une compagnie de référence pour les déplacements entre Maurice, l'Afrique du Sud et l'ensemble de l'Afrique australe », résume Vidisha Khettur. Une ambition qui s'écrit désormais depuis Moka.
-
-<figure><img src="/images/uploads/Embraer%20Airlink%20%C3%A0%20Maurice%20%28Photo%20-%20Airlink%29.webp" alt=""><figcaption>Arrivée d'un Embraer d'Airlink à Maurice, drapeaux mauricien et sud-africain aux fenêtres du cockpit (Photo - Airlink)</figcaption></figure>
 
 **Dans nos archives : l'Afrique du Sud, un marché qui décolle**
 

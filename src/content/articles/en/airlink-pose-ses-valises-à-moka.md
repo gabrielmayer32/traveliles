@@ -2,7 +2,7 @@
 title: Airlink puts down roots in Moka
 date: 2026-12-04T15:37:00
 category: News
-cover: /images/uploads/Embraer - Airlink à Maurice (Photo - Airlink).webp
+cover: /images/uploads/Embraer Airlink à Maurice (Photo - Airlink).webp
 excerpt: ''
 author: Travel-Îles
 tags: []
