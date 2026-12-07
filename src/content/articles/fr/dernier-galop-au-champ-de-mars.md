@@ -22,7 +22,7 @@ La saison devait initialement s'achever par un week-end de courses les 5 et 6 d�
 
 Les deux premières sont désormais courues. Reste la dernière, celle qui fait traditionnellement vibrer les turfistes : c'est sur cette ultime réunion que se jouent les derniers points des classements d'entraîneurs et de jockeys, et que l'on salue les chevaux qui ont marqué l'année. Pour le visiteur de passage, c'est aussi la dernière chance avant plusieurs mois de vivre une journée de courses mauricienne.
 
-<figure><img src="/images/uploads/Picture6.webp" alt=""><figcaption>Au rond de présentation, avant le départ. Photo : MTPA</figcaption></figure>
+<figure><img src="/images/uploads/Picture6.webp" alt=""><figcaption>Au rond de présentation, avant le départ (Photo : MTPA)</figcaption></figure>
 
 **Deux siècles de passion au cœur de Port-Louis**
 
