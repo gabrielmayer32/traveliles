@@ -2,7 +2,7 @@
 title: The Final Gallop of the Season at the Champ de Mars
 date: 2026-12-07T15:03:00
 category: News
-cover: /images/uploads/Picture5.webp
+cover: /images/uploads/Picture5 b.webp
 excerpt: ''
 author: Travel-Îles
 tags: []
