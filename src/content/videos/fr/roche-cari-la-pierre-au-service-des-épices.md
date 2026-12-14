@@ -12,7 +12,7 @@ published: true
 
 **Rencontre avec Kenneth Mounien, un tailleur de pierres mauricien pour qui une activité née du confinement est devenue une véritable passion. À travers ses créations, ce sont aussi les gestes et les traditions de la cuisine mauricienne qui retrouvent leur place dans notre quotidien.**
 
-Sous un parasol multicolore, en pleine nature, au milieu des éclats de pierre et de la poussière, Kenneth Mounien taille, creuse, façonne. Entre ses mains, la pierre brute se transforme peu à peu en mortiers et en roches cari, ces ustensiles emblématiques de nos cuisines mauriciennes.
+Sous un parasol multicolore, en pleine nature à Pointe-aux-Sables, au milieu des éclats de pierre et de la poussière, Kenneth Mounien taille, creuse, façonne. Entre ses mains, la pierre brute se transforme peu à peu en mortiers et en roches cari, ces ustensiles emblématiques de nos cuisines mauriciennes.
 
 La roche cari, qui aurait été introduite au XIXe siècle par les immigrants indiens, a traversé les générations et les communautés. Utilisée pour écraser et mélanger les épices, elle témoigne de la richesse d'un patrimoine culinaire partagé par les Mauriciens de toutes origines.
 
@@ -43,3 +43,5 @@ Son témoignage nous rappelle que les traditions ne sont pas nécessairement vou
 Pour Kenneth, l'essentiel est de ne pas oublier notre passé et de préserver, quelque part, cette authenticité de la cuisine mauricienne.
 
 Travel-Îles vous emmène à la rencontre de cet artisan passionné, dont le travail contribue à faire vivre un savoir-faire intimement lié à notre patrimoine et à notre identité.
+
+Coordonnées: +230 5853 6361 / mortierenpierre@gmail.com

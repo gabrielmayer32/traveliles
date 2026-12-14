@@ -12,7 +12,7 @@ published: true
 
 **Meet Kenneth Mounien, a Mauritian stone carver whose lockdown pastime turned into a genuine passion. Through his creations, the age-old techniques and traditions of Mauritian cooking are finding their place in contemporary life.**
 
-Under a colourful parasol, surrounded by nature, stone fragments and dust, Kenneth Mounien carves, hollows and shapes. In his hands, rough stone gradually becomes mortars and _roches cari_, the traditional grinding stones that have long been a feature of Mauritian kitchens.
+Under a colourful parasol, surrounded by nature in Pointe aux Sables, stone fragments and dust, Kenneth Mounien carves, hollows and shapes. In his hands, rough stone gradually becomes mortars and _roches cari_, the traditional grinding stones that have long been a feature of Mauritian kitchens.
 
 Believed to have been introduced in the 19th century by Indian immigrants, the _roche cari_ has transcended generations and communities. Used to grind and blend spices, it reflects the richness of a culinary heritage shared by Mauritians of all backgrounds.
 
@@ -43,3 +43,5 @@ His story reminds us that tradition need not disappear in the face of modernity.
 For Kenneth, what matters most is remembering where we come from and preserving the authenticity of Mauritian cooking.
 
 Travel-Îles takes you to meet this passionate craftsman, whose work helps keep alive a traditional skill deeply rooted in Mauritius’ cultural heritage and identity.
+
+Contact details: +230 5853 6361 / mortierenpierre@gmail.com
