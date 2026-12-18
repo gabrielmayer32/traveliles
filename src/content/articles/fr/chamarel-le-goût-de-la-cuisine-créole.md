@@ -19,7 +19,7 @@ La « Sware Tipik » de ce vendredi tient en deux mots : goûter et partager.
 
 Le festival, placé cette année sous le thème « Kiltir Kreol amenn linite », la culture créole porteuse d'unité, se déploie depuis lundi à travers l'île et rassemble quelque 615 artistes. Après les soirées de Port-Louis et de Sainte-Croix, l'étape de Chamarel lui donne une autre respiration : celle d'un village de montagne, où la cuisine se transmet d'abord en famille.
 
- <figure><img src="/images/uploads/Avant%20la%20f%C3%AAte%2C%20le%20caf%C3%A9%20-%20s%C3%A9ance%20de%20d%C3%A9gustation%20%C3%A0%20Chamarel%20%28%20Photo%20-%20MTPA%29.webp" alt=""><figcaption>Le café de Chamarel que l’on déguste à Chamarel (Photo - MTPA)</figcaption></figure>
+ <figure><img src="/images/uploads/Avant%20la%20f%C3%AAte%2C%20le%20caf%C3%A9%20-%20s%C3%A9ance%20de%20d%C3%A9gustation%20%C3%A0%20Chamarel%20%28%20Photo%20-%20MTPA%29.webp" alt=""><figcaption>Le café de Chamarel que l’on peut déguster sur place (Photo - MTPA)</figcaption></figure>
 
 **Un nom venu de loin**
 
@@ -34,7 +34,7 @@ Quant au mot « Chamarel », il désigne à l'origine un hameau de trois maiso
 Montez dès l'après-midi, la lumière vous le rendra. Les terres des sept couleurs ondulent de l'ocre au violet dans leur écrin de verdure, et la cascade, haute de près de cent mètres, gagne en force avec les pluies d'été. À deux pas, les caféiers rappellent que Chamarel fut tôt une terre de culture. Le Café de Chamarel, présenté comme la seule marque mauricienne à cultiver du café localement, était même annoncé le mois dernier à Shanghai, à la grande foire chinoise de l'importation.
 
 Trois routes mènent au village : par Plaine Champagne et la forêt, par Baie du Cap et les champs de canne, ou par Case Noyale, la plus sinueuse, avec le Morne et le lagon en toile de fond. Choisissez-en une à l'aller, une autre au retour, et gardez de la marge : la nuit, les virages se prennent sans hâte.
- 
+
 **Infos pratiques**
 
 ●        **Sware Tipik** : vendredi 18 décembre 2026, terrain de football de Chamarel, entrée gratuite ; horaire à confirmer auprès de la MTPA
