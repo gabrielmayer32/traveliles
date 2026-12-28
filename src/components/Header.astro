@@ -22,6 +22,7 @@ const navLinks = RUBRIQUES.map((group) => ({
 	})),
 }));
 
+const magazineHref = locale === 'en' ? '/en/magazine-2026' : '/magazine-2026';
 const hasPartenaires = (await getCollection('partenaires')).some((p) => p.data.published);
 ---
 
@@ -40,6 +41,7 @@ const hasPartenaires = (await getCollection('partenaires')).some((p) => p.data.p
 					</span>
 				</button>
 			</div>
+			<a class="nav-link" href={magazineHref}>{t('nav.magazine', locale)}</a>
 			{locale === 'fr' && hasPartenaires && <a class="nav-link" href="/partenaires">Partenaires</a>}
 			<a class="nav-link" href={localizedPath('/a-propos', locale) === '/en/a-propos' ? '/en/about' : '/a-propos'}>{t('nav.about', locale)}</a>
 			<a class="nav-link" href={localizedPath('/contact', locale)}>{t('nav.contact', locale)}</a>
@@ -90,6 +92,7 @@ const hasPartenaires = (await getCollection('partenaires')).some((p) => p.data.p
 	<nav id="mobile-menu" class="mobile-nav" aria-label="Navigation mobile" hidden>
 		<div class="container mobile-nav-inner">
 			<div class="mobile-nav-top">
+				<a href={magazineHref}>{t('nav.magazine', locale)}</a>
 				<a href={locale === 'en' ? '/en/about' : '/a-propos'}>{t('nav.about', locale)}</a>
 				<a href={locale === 'en' ? '/en/search' : '/recherche'}>{t('nav.search', locale)}</a>
 				<a class="lang-switch-mobile" href={switchHref} hreflang={otherLocale}>{otherLocale.toUpperCase()}</a>

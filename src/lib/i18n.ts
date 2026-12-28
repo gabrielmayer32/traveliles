@@ -6,6 +6,7 @@ const translations = {
 	// Navigation
 	'nav.sections':       { fr: 'Rubriques',   en: 'Sections' },
 	'nav.videos':         { fr: 'Vidéos',       en: 'Videos' },
+	'nav.magazine':       { fr: 'Magazine',     en: 'Magazine' },
 	'nav.about':          { fr: 'À propos',     en: 'About' },
 	'nav.search':         { fr: 'Recherche',    en: 'Search' },
 	'nav.contact':        { fr: 'Contact',      en: 'Contact' },
