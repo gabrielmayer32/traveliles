@@ -6,6 +6,7 @@
  * The first and last PDF pages are the single covers (portrait); every page in
  * between is a double-page spread (landscape, twice as wide).
  * On narrow screens each spread is shown one page at a time.
+ * `basePath`/hd holds the same files in high definition, loaded only when zoomed.
  */
 import type { Locale } from '../lib/i18n';
 import { iconSvg } from '../lib/icons';
@@ -37,8 +38,8 @@ const L = {
 		jump: 'Aller à la page',
 		zoomIn: 'Agrandir',
 		zoomOut: 'Réduire',
-		hint: 'Cliquez sur les flèches, sur les côtés de la page ou utilisez les flèches du clavier.',
-		hintTouch: 'Touchez les flèches ou faites glisser la page pour la tourner.',
+		hint: 'Cliquez sur la page pour l’agrandir, puis déplacez-la avec la souris. Tournez les pages avec les flèches.',
+		hintTouch: 'Touchez la page pour l’agrandir. Faites-la glisser pour la tourner.',
 	},
 	en: {
 		prev: 'Previous page',
@@ -52,8 +53,8 @@ const L = {
 		jump: 'Go to page',
 		zoomIn: 'Zoom in',
 		zoomOut: 'Zoom out',
-		hint: 'Click the arrows or the sides of the page, or use your keyboard arrows.',
-		hintTouch: 'Tap the arrows or swipe the page to turn it.',
+		hint: 'Click the page to enlarge it, then drag to move around. Turn pages with the arrows.',
+		hintTouch: 'Tap the page to enlarge it. Swipe to turn it.',
 	},
 }[locale === 'en' ? 'en' : 'fr'];
 ---
@@ -87,18 +88,10 @@ const L = {
 					width="1000"
 					height="1250"
 					decoding="async"
-					fetchpriority="high" loading="eager"
+					fetchpriority="high"
 					draggable="false"
 				/>
 			</div>
-			<button class="flipbook-hit flipbook-hit-prev" type="button" data-prev tabindex="-1" aria-hidden="true"></button>
-			<button class="flipbook-hit flipbook-hit-next" type="button" data-next tabindex="-1" aria-hidden="true"></button>
-		</div>
-
-		<div class="flipbook-zoom-controls">
-			<button class="flipbook-zoom-btn" type="button" data-zoom-out aria-label={L.zoomOut} disabled>−</button>
-			<span class="flipbook-zoom-level" data-zoom-level>100%</span>
-			<button class="flipbook-zoom-btn" type="button" data-zoom-in aria-label={L.zoomIn}>+</button>
 		</div>
 
 		<button class="flipbook-arrow flipbook-next" type="button" data-next aria-label={L.next}>
@@ -119,6 +112,11 @@ const L = {
 			aria-label={L.jump}
 		/>
 		<div class="flipbook-actions">
+			<div class="flipbook-zoom-controls">
+				<button class="flipbook-zoom-btn" type="button" data-zoom-out aria-label={L.zoomOut} disabled>−</button>
+				<span class="flipbook-zoom-level" data-zoom-level aria-live="polite">100 %</span>
+				<button class="flipbook-zoom-btn" type="button" data-zoom-in aria-label={L.zoomIn}>+</button>
+			</div>
 			<button class="flipbook-action" type="button" data-fullscreen hidden>
 				<Fragment set:html={iconSvg('maximize', 16)} />
 				<span data-fullscreen-label>{L.fullscreen}</span>
@@ -165,24 +163,25 @@ const L = {
 		overflow: hidden;
 	}
 
+	/* No will-change here: it would keep the zoomed text blurry. */
 	.flipbook-zoom-layer {
 		position: absolute;
 		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		transform-origin: center center;
-		will-change: transform;
-		cursor: grab;
+		cursor: zoom-in;
+		touch-action: pan-y;
 	}
 
-	.flipbook-zoom-layer:active {
+	.flipbook-zoom-layer.is-zoomed {
+		cursor: grab;
+		touch-action: none;
+	}
+
+	.flipbook-zoom-layer.is-zoomed:active {
 		cursor: grabbing;
 	}
 
-	/* When not zoomed, don't interfere with page-turn hit areas */
-	.flipbook-zoom-layer[data-scale="1"] {
-		pointer-events: none;
+	.flipbook-zoom-layer.is-zoomed .flipbook-page {
+		filter: none;
 	}
 
 	.flipbook-page {
@@ -204,20 +203,19 @@ const L = {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--space-3);
-		margin-top: var(--space-2);
+		gap: var(--space-2);
 	}
 
 	.flipbook-zoom-btn {
 		display: grid;
 		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		border: 1px solid var(--border-brand);
 		border-radius: var(--radius-pill);
 		background: var(--surface-card);
 		color: var(--text-brand);
-		font-size: 1.25rem;
+		font-size: var(--text-xl);
 		font-weight: var(--fw-bold);
 		line-height: 1;
 		cursor: pointer;
@@ -241,27 +239,6 @@ const L = {
 		min-width: 3.5rem;
 		text-align: center;
 		font-variant-numeric: tabular-nums;
-	}
-
-	.flipbook-hit {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		width: 50%;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		cursor: pointer;
-	}
-
-	.flipbook-hit-prev {
-		left: 0;
-		cursor: w-resize;
-	}
-
-	.flipbook-hit-next {
-		right: 0;
-		cursor: e-resize;
 	}
 
 	.flipbook-arrow {
@@ -319,6 +296,8 @@ const L = {
 
 	.flipbook-actions {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--space-3);
 	}
 
@@ -365,8 +344,8 @@ const L = {
 
 	.flipbook-hint {
 		margin: 0;
-		font-size: var(--text-xs);
-		color: var(--text-muted);
+		font-size: var(--text-base);
+		color: var(--text-secondary);
 	}
 
 	.flipbook-noscript {
@@ -395,6 +374,7 @@ const L = {
 	}
 
 	.flipbook:fullscreen .flipbook-counter,
+	.flipbook:fullscreen .flipbook-zoom-level,
 	.flipbook:fullscreen .flipbook-hint {
 		color: var(--text-on-navy);
 	}
@@ -418,10 +398,6 @@ const L = {
 		.flipbook-page {
 			object-fit: cover;
 			object-position: var(--flipbook-side, center);
-		}
-
-		.flipbook-zoom-controls {
-			margin-top: var(--space-1);
 		}
 
 		.flipbook-arrow {
@@ -547,118 +523,13 @@ const L = {
 		const src = (sheet: number) => `${base}/${String(sheet + 1).padStart(2, '0')}.webp`;
 		const cache = new Map<number, HTMLImageElement>();
 
-		// ── Zoom state ──
+		// Zoom: `scale` and the offset of the page from the centre, in pixels.
 		const ZOOM_STEPS = [1, 1.5, 2, 3];
-		let zoomIndex = 0;
+		const MAX_ZOOM = 3;
+		const CLICK_ZOOM = 2;
+		let scale = 1;
 		let panX = 0;
 		let panY = 0;
-
-		function applyZoom() {
-			const scale = ZOOM_STEPS[zoomIndex];
-			zoomLayer.dataset.scale = String(scale);
-			zoomLayer.style.transform = `scale(${scale}) translate(${panX / scale}px, ${panY / scale}px)`;
-			zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
-			zoomInBtn.disabled = zoomIndex >= ZOOM_STEPS.length - 1;
-			zoomOutBtn.disabled = zoomIndex === 0;
-			// Hit areas only work when not zoomed
-			root.querySelectorAll<HTMLElement>('.flipbook-hit').forEach((h) => {
-				h.style.pointerEvents = scale === 1 ? '' : 'none';
-			});
-		}
-
-		function clampPan(scale: number, dx: number, dy: number): [number, number] {
-			const r = stage.getBoundingClientRect();
-			const maxX = (r.width * (scale - 1)) / 2;
-			const maxY = (r.height * (scale - 1)) / 2;
-			return [Math.max(-maxX, Math.min(maxX, dx)), Math.max(-maxY, Math.min(maxY, dy))];
-		}
-
-		function resetZoom() {
-			zoomIndex = 0;
-			panX = 0;
-			panY = 0;
-			applyZoom();
-		}
-
-		zoomInBtn.addEventListener('click', () => {
-			if (zoomIndex < ZOOM_STEPS.length - 1) { zoomIndex++; applyZoom(); }
-		}, { signal });
-
-		zoomOutBtn.addEventListener('click', () => {
-			if (zoomIndex > 0) { zoomIndex--; [panX, panY] = clampPan(ZOOM_STEPS[zoomIndex], panX, panY); applyZoom(); }
-		}, { signal });
-
-		// Double-click / double-tap: toggle 1× ↔ 2×
-		let lastTap = 0;
-		stage.addEventListener('dblclick', () => {
-			zoomIndex = zoomIndex === 0 ? 2 : 0;
-			panX = 0; panY = 0;
-			applyZoom();
-		}, { signal });
-		stage.addEventListener('touchstart', (e) => {
-			if (e.touches.length !== 1) return;
-			const now = Date.now();
-			if (now - lastTap < 320) {
-				zoomIndex = zoomIndex === 0 ? 2 : 0;
-				panX = 0; panY = 0;
-				applyZoom();
-			}
-			lastTap = now;
-		}, { passive: true, signal });
-
-		// Mouse drag pan when zoomed
-		let dragStartX = 0, dragStartY = 0, dragPanX = 0, dragPanY = 0, dragging = false;
-		zoomLayer.addEventListener('mousedown', (e) => {
-			if (ZOOM_STEPS[zoomIndex] === 1) return;
-			dragging = true;
-			dragStartX = e.clientX; dragStartY = e.clientY;
-			dragPanX = panX; dragPanY = panY;
-			e.preventDefault();
-		}, { signal });
-		window.addEventListener('mousemove', (e) => {
-			if (!dragging) return;
-			const scale = ZOOM_STEPS[zoomIndex];
-			[panX, panY] = clampPan(scale, dragPanX + e.clientX - dragStartX, dragPanY + e.clientY - dragStartY);
-			applyZoom();
-		}, { signal });
-		window.addEventListener('mouseup', () => { dragging = false; }, { signal });
-
-		// Touch pan + pinch-to-zoom
-		let lastDist = 0, lastPinchScale = 1;
-		let touchPanStartX = 0, touchPanStartY = 0, touchPanOriginX = 0, touchPanOriginY = 0;
-		stage.addEventListener('touchstart', (e) => {
-			if (e.touches.length === 2) {
-				const dx = e.touches[0].clientX - e.touches[1].clientX;
-				const dy = e.touches[0].clientY - e.touches[1].clientY;
-				lastDist = Math.hypot(dx, dy);
-				lastPinchScale = ZOOM_STEPS[zoomIndex];
-			} else if (e.touches.length === 1 && ZOOM_STEPS[zoomIndex] > 1) {
-				touchPanStartX = e.touches[0].clientX;
-				touchPanStartY = e.touches[0].clientY;
-				touchPanOriginX = panX;
-				touchPanOriginY = panY;
-			}
-		}, { passive: true, signal });
-		stage.addEventListener('touchmove', (e) => {
-			if (e.touches.length === 2) {
-				e.preventDefault();
-				const dx = e.touches[0].clientX - e.touches[1].clientX;
-				const dy = e.touches[0].clientY - e.touches[1].clientY;
-				const dist = Math.hypot(dx, dy);
-				const rawScale = lastPinchScale * (dist / lastDist);
-				const target = ZOOM_STEPS.reduce((a, b) => Math.abs(b - rawScale) < Math.abs(a - rawScale) ? b : a);
-				zoomIndex = ZOOM_STEPS.indexOf(target);
-				[panX, panY] = clampPan(target, panX, panY);
-				applyZoom();
-			} else if (e.touches.length === 1 && ZOOM_STEPS[zoomIndex] > 1) {
-				e.preventDefault();
-				const scale = ZOOM_STEPS[zoomIndex];
-				[panX, panY] = clampPan(scale,
-					touchPanOriginX + e.touches[0].clientX - touchPanStartX,
-					touchPanOriginY + e.touches[0].clientY - touchPanStartY);
-				applyZoom();
-			}
-		}, { passive: false, signal });
 
 		let views = buildViews(sheets, narrow.matches);
 		let index = 0;
@@ -681,36 +552,84 @@ const L = {
 			return found === -1 ? 0 : found;
 		};
 
+		/** Loads the sheet, in high definition when the screen shows more pixels than the normal image has. */
+		let wanted = '';
+		function loadSheet() {
+			const { sheet } = views[index];
+			const spreadWidth = stage.clientWidth * (narrow.matches ? 2 : 1) * scale * window.devicePixelRatio;
+			const hd = spreadWidth > 2600;
+			const url = hd ? src(sheet).replace(`${base}/`, `${base}/hd/`) : src(sheet);
+			if (url === wanted) return;
+			const sameSheet = wanted.endsWith(src(sheet).slice(base.length));
+			if (sameSheet && !hd) return; // Already showing it in high definition.
+			wanted = url;
+			if (!sameSheet) {
+				// Show the normal image first, then sharpen it.
+				img.classList.add('is-loading');
+				img.src = src(sheet);
+				if (img.complete) img.classList.remove('is-loading');
+			}
+			if (hd) {
+				const sharp = new Image();
+				sharp.src = url;
+				sharp.decode().then(() => wanted === url && (img.src = url)).catch(() => {});
+			}
+		}
+		img.addEventListener('load', () => img.classList.remove('is-loading'), { signal });
+
+		function applyZoom() {
+			const maxX = (stage.clientWidth * (scale - 1)) / 2;
+			const maxY = (stage.clientHeight * (scale - 1)) / 2;
+			panX = Math.max(-maxX, Math.min(maxX, panX));
+			panY = Math.max(-maxY, Math.min(maxY, panY));
+			zoomLayer.style.transform = scale === 1 ? '' : `translate(${panX}px, ${panY}px) scale(${scale})`;
+			zoomLayer.classList.toggle('is-zoomed', scale > 1);
+			zoomLevelEl.textContent = `${Math.round(scale * 100)} %`;
+			zoomInBtn.disabled = scale >= MAX_ZOOM;
+			zoomOutBtn.disabled = scale <= 1;
+			loadSheet();
+		}
+
+		/** Zooms while keeping the given screen point in place (default: centre). */
+		function zoomTo(next: number, clientX?: number, clientY?: number) {
+			const box = stage.getBoundingClientRect();
+			const x = clientX === undefined ? 0 : clientX - box.left - box.width / 2;
+			const y = clientY === undefined ? 0 : clientY - box.top - box.height / 2;
+			const target = Math.max(1, Math.min(MAX_ZOOM, next));
+			panX = x - ((x - panX) * target) / scale;
+			panY = y - ((y - panY) * target) / scale;
+			scale = target;
+			applyZoom();
+		}
+		const zoomIn = () => zoomTo(ZOOM_STEPS.find((z) => z > scale + 0.01) ?? MAX_ZOOM);
+		const zoomOut = () => zoomTo([...ZOOM_STEPS].reverse().find((z) => z < scale - 0.01) ?? 1);
+		zoomInBtn.addEventListener('click', zoomIn, { signal });
+		zoomOutBtn.addEventListener('click', zoomOut, { signal });
+
 		function show(next: number, updateHash = true) {
 			index = Math.max(0, Math.min(views.length - 1, next));
 			const view = views[index];
-			const url = src(view.sheet);
-			if (!img.src.endsWith(url)) {
-				img.classList.add('is-loading');
-				const loaded = cache.get(view.sheet);
-				const swap = () => {
-					img.src = url;
-					img.classList.remove('is-loading');
-				};
-				if (loaded && !loaded.complete) loaded.addEventListener('load', swap, { once: true });
-				else swap();
-			}
 			img.style.setProperty('--flipbook-side', view.side);
 			img.alt = `${title} — ${pageLabel(view.pages)}`;
 			counter.textContent = `${pageLabel(view.pages)} ${root.dataset.lOf} ${totalPages}`;
 			range.value = String(view.pages[0]);
 			prevButtons.forEach((b) => (b.disabled = index === 0));
 			nextButtons.forEach((b) => (b.disabled = index === views.length - 1));
+			// Keep the zoom from page to page, starting again at the top left.
+			const loneCover = view.pages.length === 1 && !narrow.matches;
+			panX = loneCover ? 0 : Infinity;
+			panY = Infinity;
+			applyZoom();
 			for (let d = -2; d <= 2; d++) preload(view.sheet + d);
-			if (updateHash) track(root, 'read', view.pages[0]);
-			if (index === views.length - 1) track(root, 'complete');
 			if (updateHash) {
+				track(root, 'read', view.pages[0]);
 				const hash = view.pages[0] === 1 ? '' : `#page-${view.pages[0]}`;
 				history.replaceState(history.state, '', location.pathname + location.search + hash);
 			}
+			if (index === views.length - 1) track(root, 'complete');
 		}
 
-		const go = (step: number) => { resetZoom(); show(index + step); };
+		const go = (step: number) => show(index + step);
 		prevButtons.forEach((b) => b.addEventListener('click', () => go(-1), { signal }));
 		nextButtons.forEach((b) => b.addEventListener('click', () => go(1), { signal }));
 		range.addEventListener('input', () => show(viewForPage(Number(range.value))), { signal });
@@ -726,6 +645,10 @@ const L = {
 				} else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
 					event.preventDefault();
 					go(-1);
+				} else if ((event.key === '+' || event.key === '=') && !event.metaKey && !event.ctrlKey) {
+					zoomIn();
+				} else if (event.key === '-' && !event.metaKey && !event.ctrlKey) {
+					zoomOut();
 				} else if (event.key === 'Home') {
 					show(0);
 				} else if (event.key === 'End') {
@@ -735,29 +658,77 @@ const L = {
 			{ signal },
 		);
 
-		// Swipe on touch screens — only when not zoomed.
+		// Mouse and touch: tap to zoom, drag to move when zoomed, swipe to turn, pinch.
+		const pointers = new Map<number, { x: number; y: number }>();
 		let startX = 0;
 		let startY = 0;
-		stage.addEventListener(
-			'touchstart',
+		let moved = false;
+		zoomLayer.addEventListener(
+			'pointerdown',
 			(event) => {
-				if (event.touches.length !== 1) return;
-				startX = event.touches[0].clientX;
-				startY = event.touches[0].clientY;
+				if (event.button !== 0) return;
+				if (pointers.size === 0) {
+					startX = event.clientX;
+					startY = event.clientY;
+					moved = false;
+				} else {
+					moved = true;
+				}
+				pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+				zoomLayer.setPointerCapture(event.pointerId);
 			},
-			{ passive: true, signal },
+			{ signal },
 		);
-		stage.addEventListener(
-			'touchend',
+		zoomLayer.addEventListener(
+			'pointermove',
 			(event) => {
-				if (event.changedTouches.length !== 1) return;
-				if (ZOOM_STEPS[zoomIndex] > 1) return; // panning, not turning
-				const dx = event.changedTouches[0].clientX - startX;
-				const dy = event.changedTouches[0].clientY - startY;
-				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+				const last = pointers.get(event.pointerId);
+				if (!last) return;
+				const now = { x: event.clientX, y: event.clientY };
+				if (Math.hypot(now.x - startX, now.y - startY) > 8) moved = true;
+				if (pointers.size === 2) {
+					const other = [...pointers].find(([id]) => id !== event.pointerId)![1];
+					const before = Math.hypot(last.x - other.x, last.y - other.y);
+					const after = Math.hypot(now.x - other.x, now.y - other.y);
+					if (before > 0) zoomTo((scale * after) / before, (now.x + other.x) / 2, (now.y + other.y) / 2);
+				} else if (scale > 1 && moved) {
+					panX += now.x - last.x;
+					panY += now.y - last.y;
+					applyZoom();
+				}
+				pointers.set(event.pointerId, now);
 			},
-			{ passive: true, signal },
+			{ signal },
 		);
+		let pinched = false;
+		zoomLayer.addEventListener(
+			'pointerup',
+			(event) => {
+				if (!pointers.delete(event.pointerId)) return;
+				if (pointers.size > 0) {
+					pinched = true;
+					return;
+				}
+				if (pinched) {
+					pinched = false;
+					return;
+				}
+				const dx = event.clientX - startX;
+				const dy = event.clientY - startY;
+				if (!moved) zoomTo(scale > 1 ? 1 : CLICK_ZOOM, event.clientX, event.clientY);
+				else if (scale === 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+			},
+			{ signal },
+		);
+		zoomLayer.addEventListener(
+			'pointercancel',
+			(event) => {
+				pointers.delete(event.pointerId);
+				if (pointers.size === 0) pinched = false;
+			},
+			{ signal },
+		);
+		window.addEventListener('resize', applyZoom, { signal });
 
 		// Desktop ↔ phone: keep the reader on the same page.
 		narrow.addEventListener(
