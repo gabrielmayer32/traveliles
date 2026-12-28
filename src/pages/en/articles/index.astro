@@ -68,7 +68,6 @@ const inlineAd = (await getCollection('ads')).find((ad) => isAdLive(ad) && ad.da
 <style>
 	.listing-page { padding-top: var(--space-12); padding-bottom: var(--space-16); }
 	.listing-header { display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: var(--space-8); border-bottom: 1px solid var(--border-strong); margin-bottom: var(--space-8); }
-	.listing-header .page-title { font-size: clamp(2rem, 5vw, 3.5rem); }
 	.listing-grid { min-height: 200px; }
 	.listing-item[hidden] { display: none; }
 	.empty-state { text-align: center; color: var(--text-muted); font-size: var(--text-lg); padding: var(--space-16) 0; }

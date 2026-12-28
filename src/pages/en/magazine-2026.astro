@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Flipbook from '../../components/Flipbook.astro';
+
+const title = '2026 in review';
+---
+
+<BaseLayout
+	title={`Magazine: ${title}`}
+	description="Read the Travel-Îles by Côte Nord special edition online: Mauritian tourism in 2026, the prelude to the magazine's return in 2027."
+	ogImage="/magazine/2026/og-en.jpg"
+	locale="en"
+	alternateUrl="/magazine-2026"
+>
+	<section class="container-wide magazine-page">
+		<header class="magazine-header">
+			<span class="kicker">Special edition 2026</span>
+			<h1 class="page-title">{title}</h1>
+			<p class="magazine-intro">
+				Travel-Îles by Côte Nord is coming back. This special issue takes stock of tourism in Mauritius in 2026,
+				as a prelude to the magazine's return in 2027. Read it here, or download the full edition.
+			</p>
+		</header>
+
+		<Flipbook
+			basePath="/magazine/2026/en"
+			sheets={50}
+			edition="2026"
+			pdfHref="/magazine/2026/Travel-Iles_2026-in-review.pdf"
+			title={`Travel-Îles — ${title}`}
+			locale="en"
+		/>
+	</section>
+</BaseLayout>
+
+<style>
+	.magazine-page {
+		padding-top: var(--space-12);
+		padding-bottom: var(--space-20);
+	}
+
+	.magazine-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		max-width: var(--prose-width);
+		margin-bottom: var(--space-10);
+	}
+
+	.magazine-intro {
+		margin: 0;
+		color: var(--text-secondary);
+		line-height: var(--leading-body);
+	}
+</style>

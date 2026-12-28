@@ -19,13 +19,35 @@ interface Props {
 
 const {
 	title,
-	description = "Travel-Îles — voyages, saveurs, cultures et adresses à Maurice et dans les îles de l'océan Indien.",
+	description: rawDescription,
 	ogImage = '/images/uploads/cote-nord-og.jpg',
 	locale = 'fr',
 	alternateUrl,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — Travel-Îles` : 'Travel-Îles';
+const SITE_COPY = {
+	fr: {
+		about: "Travel-Îles, magazine vidéo de l'île Maurice : voyages, saveurs, cultures, régions et art de vivre dans l'océan Indien.",
+		homeTitle: "Travel-Îles — Magazine vidéo de l'île Maurice : voyages, saveurs et culture",
+		tagline: "magazine de l'île Maurice",
+	},
+	en: {
+		about: 'Travel-Îles, the Mauritius video magazine: travel, food, culture, regions and the art of living in the Indian Ocean.',
+		homeTitle: 'Travel-Îles — Mauritius Video Magazine: Travel, Food and Culture',
+		tagline: 'Mauritius travel and culture magazine',
+	},
+} as const;
+const copy = SITE_COPY[locale === 'en' ? 'en' : 'fr'];
+
+// Search engines expect ~50–60 character titles and ~120–160 character descriptions.
+const baseTitle = title ? `${title} — Travel-Îles` : '';
+const pageTitle = !title ? copy.homeTitle : baseTitle.length < 45 ? `${baseTitle}, ${copy.tagline}` : baseTitle;
+const trimmedDescription = rawDescription?.trim() ?? '';
+const description = !trimmedDescription
+	? copy.about
+	: trimmedDescription.length < 110
+		? `${trimmedDescription.replace(/[.\s]*$/, '.')} ${copy.about}`
+		: trimmedDescription;
 // Facebook et X ignorent les og:image relatives : il faut une URL absolue.
 const ogImageUrl = new URL(ogImage || '/images/uploads/cote-nord-og.jpg', Astro.site).href;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Flipbook from '../components/Flipbook.astro';
+
+const title = 'Le bilan 2026';
+---
+
+<BaseLayout
+	title={`Magazine : ${title}`}
+	description="Feuilletez en ligne l'édition spéciale Travel-Îles by Côte Nord : le bilan du tourisme à l'île Maurice en 2026, prélude au retour du magazine en 2027."
+	ogImage="/magazine/2026/og-fr.jpg"
+	alternateUrl="/en/magazine-2026"
+>
+	<section class="container-wide magazine-page">
+		<header class="magazine-header">
+			<span class="kicker">Édition spéciale 2026</span>
+			<h1 class="page-title">{title}</h1>
+			<p class="magazine-intro">
+				Travel-Îles by Côte Nord revient. Ce numéro spécial dresse le bilan du tourisme mauricien en 2026,
+				en prélude au retour du magazine en 2027. Feuilletez-le ici, ou téléchargez-le en entier.
+			</p>
+		</header>
+
+		<Flipbook
+			basePath="/magazine/2026/fr"
+			sheets={50}
+			edition="2026"
+			pdfHref="/magazine/2026/Travel-Iles_Bilan-2026.pdf"
+			title={`Travel-Îles — ${title}`}
+		/>
+	</section>
+</BaseLayout>
+
+<style>
+	.magazine-page {
+		padding-top: var(--space-12);
+		padding-bottom: var(--space-20);
+	}
+
+	.magazine-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		max-width: var(--prose-width);
+		margin-bottom: var(--space-10);
+	}
+
+	.magazine-intro {
+		margin: 0;
+		color: var(--text-secondary);
+		line-height: var(--leading-body);
+	}
+</style>

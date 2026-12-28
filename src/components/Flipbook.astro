@@ -1,0 +1,610 @@
+---
+/**
+ * Magazine flipbook: shows a PDF edition as page images, spread by spread.
+ *
+ * Expected images in `basePath`: 01.webp … NN.webp, one per PDF page.
+ * The first and last PDF pages are the single covers (portrait); every page in
+ * between is a double-page spread (landscape, twice as wide).
+ * On narrow screens each spread is shown one page at a time.
+ */
+import type { Locale } from '../lib/i18n';
+import { iconSvg } from '../lib/icons';
+
+interface Props {
+	basePath: string;
+	sheets: number;
+	pdfHref: string;
+	title: string;
+	/** Edition key for the readership counter (see functions/_lib/magazine-stats.ts). */
+	edition: string;
+	locale?: Locale;
+}
+
+const { basePath, sheets, pdfHref, title, edition, locale = 'fr' } = Astro.props;
+const totalPages = (sheets - 2) * 2 + 2;
+const src = (i: number) => `${basePath}/${String(i + 1).padStart(2, '0')}.webp`;
+
+const L = {
+	fr: {
+		prev: 'Page précédente',
+		next: 'Page suivante',
+		pages: 'Pages',
+		page: 'Page',
+		of: 'sur',
+		fullscreen: 'Plein écran',
+		exitFullscreen: 'Quitter le plein écran',
+		download: 'Télécharger le PDF',
+		jump: 'Aller à la page',
+		hint: 'Cliquez sur les flèches, sur les côtés de la page ou utilisez les flèches du clavier.',
+		hintTouch: 'Touchez les flèches ou faites glisser la page pour la tourner.',
+	},
+	en: {
+		prev: 'Previous page',
+		next: 'Next page',
+		pages: 'Pages',
+		page: 'Page',
+		of: 'of',
+		fullscreen: 'Full screen',
+		exitFullscreen: 'Exit full screen',
+		download: 'Download the PDF',
+		jump: 'Go to page',
+		hint: 'Click the arrows or the sides of the page, or use your keyboard arrows.',
+		hintTouch: 'Tap the arrows or swipe the page to turn it.',
+	},
+}[locale === 'en' ? 'en' : 'fr'];
+---
+
+<div
+	class="flipbook"
+	data-flipbook
+	data-base={basePath}
+	data-sheets={sheets}
+	data-title={title}
+	data-edition={edition}
+	data-lang={locale}
+	data-l-pages={L.pages}
+	data-l-page={L.page}
+	data-l-of={L.of}
+	data-l-fullscreen={L.fullscreen}
+	data-l-exit-fullscreen={L.exitFullscreen}
+>
+	<div class="flipbook-viewer">
+		<button class="flipbook-arrow flipbook-prev" type="button" data-prev aria-label={L.prev} disabled>
+			<Fragment set:html={iconSvg('chevron-left', 28)} />
+		</button>
+
+		<div class="flipbook-stage" data-stage>
+			<img
+				class="flipbook-page"
+				data-page
+				src={src(0)}
+				alt={`${title} — ${L.page} 1`}
+				width="1000"
+				height="1250"
+				decoding="async"
+				fetchpriority="high"
+				draggable="false"
+			/>
+			<button class="flipbook-hit flipbook-hit-prev" type="button" data-prev tabindex="-1" aria-hidden="true"></button>
+			<button class="flipbook-hit flipbook-hit-next" type="button" data-next tabindex="-1" aria-hidden="true"></button>
+		</div>
+
+		<button class="flipbook-arrow flipbook-next" type="button" data-next aria-label={L.next}>
+			<Fragment set:html={iconSvg('chevron-right', 28)} />
+		</button>
+	</div>
+
+	<div class="flipbook-bar">
+		<p class="flipbook-counter" data-counter aria-live="polite">{L.page} 1 {L.of} {totalPages}</p>
+		<input
+			class="flipbook-range"
+			data-range
+			type="range"
+			min="1"
+			max={totalPages}
+			value="1"
+			step="1"
+			aria-label={L.jump}
+		/>
+		<div class="flipbook-actions">
+			<button class="flipbook-action" type="button" data-fullscreen hidden>
+				<Fragment set:html={iconSvg('maximize', 16)} />
+				<span data-fullscreen-label>{L.fullscreen}</span>
+			</button>
+			<a class="flipbook-action flipbook-download" href={pdfHref} download>
+				<Fragment set:html={iconSvg('download', 16)} />
+				<span>{L.download}</span>
+			</a>
+		</div>
+	</div>
+	<p class="flipbook-hint"><span class="flipbook-hint-desktop">{L.hint}</span><span class="flipbook-hint-touch">{L.hintTouch}</span></p>
+
+	<noscript>
+		<style>.flipbook-viewer, .flipbook-bar, .flipbook-hint { display: none; }</style>
+		<div class="flipbook-noscript">
+			{Array.from({ length: sheets }, (_, i) => <img src={src(i)} alt={`${title} — ${i + 1}`} loading="lazy" />)}
+		</div>
+	</noscript>
+</div>
+
+<style>
+	.flipbook {
+		--flipbook-arrow: 3.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.flipbook-viewer {
+		display: grid;
+		grid-template-columns: var(--flipbook-arrow) minmax(0, 1fr) var(--flipbook-arrow);
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.flipbook-stage {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		width: 100%;
+		max-height: calc(100vh - 12rem);
+		max-height: calc(100svh - 12rem);
+		margin-inline: auto;
+		user-select: none;
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.flipbook-page {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 18px 32px rgba(20, 26, 63, 0.18));
+		transition: opacity 160ms var(--ease-out);
+	}
+
+	.flipbook-page.is-loading {
+		opacity: 0.35;
+	}
+
+	.flipbook-hit {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 50%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.flipbook-hit-prev {
+		left: 0;
+		cursor: w-resize;
+	}
+
+	.flipbook-hit-next {
+		right: 0;
+		cursor: e-resize;
+	}
+
+	.flipbook-arrow {
+		display: grid;
+		place-items: center;
+		width: var(--flipbook-arrow);
+		height: var(--flipbook-arrow);
+		padding: 0;
+		border: 1px solid var(--border-brand);
+		border-radius: var(--radius-pill);
+		background: var(--surface-card);
+		color: var(--text-brand);
+		cursor: pointer;
+		transition:
+			background var(--transition),
+			color var(--transition),
+			opacity var(--transition);
+	}
+
+	.flipbook-arrow:hover:not(:disabled),
+	.flipbook-arrow:focus-visible {
+		background: var(--surface-navy);
+		color: var(--text-on-navy);
+	}
+
+	.flipbook-arrow:disabled {
+		opacity: 0.25;
+		cursor: default;
+	}
+
+	.flipbook-bar {
+		display: grid;
+		grid-template-columns: auto minmax(8rem, 1fr) auto;
+		align-items: center;
+		gap: var(--space-6);
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.flipbook-counter {
+		margin: 0;
+		min-width: 9rem;
+		font-size: var(--text-sm);
+		font-weight: var(--fw-semibold);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		color: var(--text-brand);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.flipbook-range {
+		width: 100%;
+		accent-color: var(--navy);
+	}
+
+	.flipbook-actions {
+		display: flex;
+		gap: var(--space-3);
+	}
+
+	.flipbook-action {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		padding: 0.7em 1.1em;
+		border: 1px solid var(--border-brand);
+		border-radius: var(--radius);
+		background: var(--surface-card);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: var(--fw-semibold);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		color: var(--text-brand);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			background var(--transition),
+			color var(--transition);
+	}
+
+	.flipbook-action[hidden] {
+		display: none;
+	}
+
+	.flipbook-action:hover,
+	.flipbook-action:focus-visible,
+	.flipbook-download {
+		background: var(--surface-navy);
+		color: var(--text-on-navy);
+	}
+
+	.flipbook-download:hover,
+	.flipbook-download:focus-visible {
+		background: var(--navy-900);
+	}
+
+	.flipbook-hint-touch {
+		display: none;
+	}
+
+	.flipbook-hint {
+		margin: 0;
+		font-size: var(--text-xs);
+		color: var(--text-muted);
+	}
+
+	.flipbook-noscript {
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	.flipbook-noscript img {
+		width: 100%;
+		height: auto;
+	}
+
+	/* Full screen: the magazine takes the whole screen on a dark background. */
+	.flipbook:fullscreen {
+		justify-content: center;
+		padding: var(--space-6);
+		background: var(--navy-950);
+	}
+
+	.flipbook:fullscreen .flipbook-stage {
+		max-height: calc(100vh - 7rem);
+	}
+
+	.flipbook:fullscreen .flipbook-bar {
+		border-top-color: rgba(255, 255, 255, 0.15);
+	}
+
+	.flipbook:fullscreen .flipbook-counter,
+	.flipbook:fullscreen .flipbook-hint {
+		color: var(--text-on-navy);
+	}
+
+	.flipbook:fullscreen .flipbook-hint {
+		display: none;
+	}
+
+	@media (max-width: 759px) {
+		.flipbook-viewer {
+			position: relative;
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.flipbook-stage {
+			aspect-ratio: 4 / 5;
+			max-height: none;
+		}
+
+		/* One page at a time: the spread image is cropped to its left or right half. */
+		.flipbook-page {
+			object-fit: cover;
+			object-position: var(--flipbook-side, center);
+		}
+
+		.flipbook-arrow {
+			--flipbook-arrow: 2.75rem;
+			position: absolute;
+			top: 50%;
+			z-index: 2;
+			transform: translateY(-50%);
+			background: rgba(255, 255, 255, 0.92);
+			box-shadow: var(--shadow-card);
+		}
+
+		.flipbook-prev {
+			left: var(--space-2);
+		}
+
+		.flipbook-next {
+			right: var(--space-2);
+		}
+
+		.flipbook-arrow:disabled {
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		.flipbook-bar {
+			grid-template-columns: 1fr;
+			gap: var(--space-4);
+		}
+
+		.flipbook-counter,
+		.flipbook-hint {
+			text-align: center;
+		}
+
+		.flipbook-hint-desktop {
+			display: none;
+		}
+
+		.flipbook-hint-touch {
+			display: inline;
+		}
+
+		.flipbook-action {
+			white-space: nowrap;
+		}
+
+		.flipbook-actions {
+			justify-content: center;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.flipbook-page {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type View = { sheet: number; side: 'center' | 'left' | 'right'; pages: number[] };
+
+	function buildViews(sheets: number, single: boolean): View[] {
+		const views: View[] = [{ sheet: 0, side: 'center', pages: [1] }];
+		for (let s = 1; s < sheets - 1; s++) {
+			const left = s * 2;
+			if (single) {
+				views.push({ sheet: s, side: 'left', pages: [left] });
+				views.push({ sheet: s, side: 'right', pages: [left + 1] });
+			} else {
+				views.push({ sheet: s, side: 'center', pages: [left, left + 1] });
+			}
+		}
+		views.push({ sheet: sheets - 1, side: 'center', pages: [(sheets - 2) * 2 + 2] });
+		return views;
+	}
+
+	/**
+	 * Readership counter: each event is sent once per visit (tab), anonymously.
+	 * Also sent to Google Analytics when the visitor accepted cookies.
+	 */
+	function track(root: HTMLElement, event: 'view' | 'read' | 'complete' | 'download', page?: number) {
+		const edition = root.dataset.edition!;
+		const lang = root.dataset.lang!;
+		const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+		if (event === 'download') {
+			// The PDF itself is counted on the server; GA only here.
+			gtag?.('event', 'magazine_download', { edition, language: lang });
+			return;
+		}
+		const key = `ti-mag-${edition}-${lang}-${event}`;
+		try {
+			if (sessionStorage.getItem(key)) return;
+			sessionStorage.setItem(key, '1');
+		} catch {
+			// Private browsing without storage: count anyway.
+		}
+		const body = JSON.stringify({ edition, lang, event });
+		if (!navigator.sendBeacon?.('/api/magazine-event', new Blob([body], { type: 'application/json' }))) {
+			fetch('/api/magazine-event', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(() => {});
+		}
+		gtag?.('event', `magazine_${event}`, { edition, language: lang, page });
+	}
+
+	function initFlipbook(root: HTMLElement, signal: AbortSignal) {
+		const base = root.dataset.base!;
+		const sheets = Number(root.dataset.sheets);
+		const title = root.dataset.title ?? '';
+		const totalPages = (sheets - 2) * 2 + 2;
+		const img = root.querySelector<HTMLImageElement>('[data-page]')!;
+		const counter = root.querySelector<HTMLElement>('[data-counter]')!;
+		const range = root.querySelector<HTMLInputElement>('[data-range]')!;
+		const prevButtons = root.querySelectorAll<HTMLButtonElement>('[data-prev]');
+		const nextButtons = root.querySelectorAll<HTMLButtonElement>('[data-next]');
+		const fsButton = root.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+		const fsLabel = root.querySelector<HTMLElement>('[data-fullscreen-label]')!;
+		const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+		const narrow = window.matchMedia('(max-width: 759px)');
+		const src = (sheet: number) => `${base}/${String(sheet + 1).padStart(2, '0')}.webp`;
+		const cache = new Map<number, HTMLImageElement>();
+
+		let views = buildViews(sheets, narrow.matches);
+		let index = 0;
+
+		const preload = (sheet: number) => {
+			if (sheet < 0 || sheet >= sheets || cache.has(sheet)) return;
+			const image = new Image();
+			image.decoding = 'async';
+			image.src = src(sheet);
+			cache.set(sheet, image);
+		};
+
+		const pageLabel = (pages: number[]) =>
+			pages.length > 1
+				? `${root.dataset.lPages} ${pages[0]}–${pages[1]}`
+				: `${root.dataset.lPage} ${pages[0]}`;
+
+		const viewForPage = (page: number) => {
+			const found = views.findIndex((v) => v.pages.includes(page));
+			return found === -1 ? 0 : found;
+		};
+
+		function show(next: number, updateHash = true) {
+			index = Math.max(0, Math.min(views.length - 1, next));
+			const view = views[index];
+			const url = src(view.sheet);
+			if (!img.src.endsWith(url)) {
+				img.classList.add('is-loading');
+				const loaded = cache.get(view.sheet);
+				const swap = () => {
+					img.src = url;
+					img.classList.remove('is-loading');
+				};
+				if (loaded && !loaded.complete) loaded.addEventListener('load', swap, { once: true });
+				else swap();
+			}
+			img.style.setProperty('--flipbook-side', view.side);
+			img.alt = `${title} — ${pageLabel(view.pages)}`;
+			counter.textContent = `${pageLabel(view.pages)} ${root.dataset.lOf} ${totalPages}`;
+			range.value = String(view.pages[0]);
+			prevButtons.forEach((b) => (b.disabled = index === 0));
+			nextButtons.forEach((b) => (b.disabled = index === views.length - 1));
+			for (let d = -2; d <= 2; d++) preload(view.sheet + d);
+			if (updateHash) track(root, 'read', view.pages[0]);
+			if (index === views.length - 1) track(root, 'complete');
+			if (updateHash) {
+				const hash = view.pages[0] === 1 ? '' : `#page-${view.pages[0]}`;
+				history.replaceState(history.state, '', location.pathname + location.search + hash);
+			}
+		}
+
+		const go = (step: number) => show(index + step);
+		prevButtons.forEach((b) => b.addEventListener('click', () => go(-1), { signal }));
+		nextButtons.forEach((b) => b.addEventListener('click', () => go(1), { signal }));
+		range.addEventListener('input', () => show(viewForPage(Number(range.value))), { signal });
+
+		document.addEventListener(
+			'keydown',
+			(event) => {
+				const target = event.target as HTMLElement | null;
+				if (target?.closest('input, textarea, select, [contenteditable]') && target !== range) return;
+				if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+					event.preventDefault();
+					go(1);
+				} else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+					event.preventDefault();
+					go(-1);
+				} else if (event.key === 'Home') {
+					show(0);
+				} else if (event.key === 'End') {
+					show(views.length - 1);
+				}
+			},
+			{ signal },
+		);
+
+		// Swipe on touch screens.
+		let startX = 0;
+		let startY = 0;
+		stage.addEventListener(
+			'touchstart',
+			(event) => {
+				if (event.touches.length !== 1) return;
+				startX = event.touches[0].clientX;
+				startY = event.touches[0].clientY;
+			},
+			{ passive: true, signal },
+		);
+		stage.addEventListener(
+			'touchend',
+			(event) => {
+				if (event.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.05) return;
+				const dx = event.changedTouches[0].clientX - startX;
+				const dy = event.changedTouches[0].clientY - startY;
+				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+			},
+			{ passive: true, signal },
+		);
+
+		// Desktop ↔ phone: keep the reader on the same page.
+		narrow.addEventListener(
+			'change',
+			() => {
+				const page = views[index].pages[0];
+				views = buildViews(sheets, narrow.matches);
+				show(viewForPage(page), false);
+			},
+			{ signal },
+		);
+
+		// Full screen, where the browser supports it (not on iPhone).
+		if (document.fullscreenEnabled && root.requestFullscreen) {
+			fsButton.hidden = false;
+			fsButton.addEventListener(
+				'click',
+				() => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()),
+				{ signal },
+			);
+			document.addEventListener(
+				'fullscreenchange',
+				() => {
+					fsLabel.textContent = document.fullscreenElement
+						? root.dataset.lExitFullscreen!
+						: root.dataset.lFullscreen!;
+				},
+				{ signal },
+			);
+		}
+
+		// A link such as /magazine-2026#page-12 opens the magazine at that page.
+		const match = /^#page-(\d+)$/.exec(location.hash);
+		show(match ? viewForPage(Number(match[1])) : 0, false);
+		track(root, 'view');
+		root.querySelector('.flipbook-download')?.addEventListener('click', () => track(root, 'download'), { signal });
+	}
+
+	let controller: AbortController | undefined;
+
+	function setupFlipbooks() {
+		controller?.abort();
+		controller = new AbortController();
+		document.querySelectorAll<HTMLElement>('[data-flipbook]').forEach((root) => initFlipbook(root, controller!.signal));
+	}
+
+	document.addEventListener('astro:page-load', setupFlipbooks);
+	document.addEventListener('astro:before-swap', () => controller?.abort());
+</script>

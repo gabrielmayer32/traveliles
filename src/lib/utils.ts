@@ -1,6 +1,20 @@
 // Mailchimp: Audience → Signup forms → Embedded forms → the form's `action` URL. Empty hides the signup.
 export const MAILCHIMP_FORM_URL = 'https://traveliles.us15.list-manage.com/subscribe/post?u=3f46b70be8d938c8a2c1867ad&id=7c81def552&f_id=00b6c2e1f0';
 
+export function summarize(excerpt: string | undefined, body: string | undefined, max = 160): string {
+	if (excerpt?.trim()) return excerpt.trim();
+	const text = (body ?? '')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/<[^>]+>/g, '')
+		.replace(/[#*_>`~|]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+	if (text.length <= max) return text;
+	const cut = text.slice(0, max);
+	return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '')}…`;
+}
+
 export const CATEGORIES = [
 	'Rencontres',
 	'Nos Ambassadeurs',

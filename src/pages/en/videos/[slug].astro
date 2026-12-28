@@ -1,5 +1,5 @@
 ---
-import { isLive, isAdLive } from '../../../lib/utils';
+import { isLive, isAdLive, summarize } from '../../../lib/utils';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CategoryLabel from '../../../components/CategoryLabel.astro';
@@ -52,7 +52,7 @@ const inlineAd = allAds.find((ad) => isAdLive(ad) && ad.data.placement === 'inli
 const prerollAd = allAds.find((ad) => isAdLive(ad) && ad.data.placement === 'preroll' && ad.data.showOnVideos);
 ---
 
-<BaseLayout title={video.data.title} description={video.data.excerpt} ogImage={displayThumbnail} locale={locale} alternateUrl={alternateUrl}>
+<BaseLayout title={video.data.title} description={summarize(video.data.excerpt, video.body)} ogImage={displayThumbnail} locale={locale} alternateUrl={alternateUrl}>
 	<script type="application/ld+json" set:html={videoSchema} />
 	<div class="video-page">
 		<div class="back-wrap">
