@@ -35,6 +35,8 @@ const L = {
 		exitFullscreen: 'Quitter le plein écran',
 		download: 'Télécharger le PDF',
 		jump: 'Aller à la page',
+		zoomIn: 'Agrandir',
+		zoomOut: 'Réduire',
 		hint: 'Cliquez sur les flèches, sur les côtés de la page ou utilisez les flèches du clavier.',
 		hintTouch: 'Touchez les flèches ou faites glisser la page pour la tourner.',
 	},
@@ -48,6 +50,8 @@ const L = {
 		exitFullscreen: 'Exit full screen',
 		download: 'Download the PDF',
 		jump: 'Go to page',
+		zoomIn: 'Zoom in',
+		zoomOut: 'Zoom out',
 		hint: 'Click the arrows or the sides of the page, or use your keyboard arrows.',
 		hintTouch: 'Tap the arrows or swipe the page to turn it.',
 	},
@@ -74,19 +78,27 @@ const L = {
 		</button>
 
 		<div class="flipbook-stage" data-stage>
-			<img
-				class="flipbook-page"
-				data-page
-				src={src(0)}
-				alt={`${title} — ${L.page} 1`}
-				width="1000"
-				height="1250"
-				decoding="async"
-				fetchpriority="high"
-				draggable="false"
-			/>
+			<div class="flipbook-zoom-layer" data-zoom-layer>
+				<img
+					class="flipbook-page"
+					data-page
+					src={src(0)}
+					alt={`${title} — ${L.page} 1`}
+					width="1000"
+					height="1250"
+					decoding="async"
+					fetchpriority="high" loading="eager"
+					draggable="false"
+				/>
+			</div>
 			<button class="flipbook-hit flipbook-hit-prev" type="button" data-prev tabindex="-1" aria-hidden="true"></button>
 			<button class="flipbook-hit flipbook-hit-next" type="button" data-next tabindex="-1" aria-hidden="true"></button>
+		</div>
+
+		<div class="flipbook-zoom-controls">
+			<button class="flipbook-zoom-btn" type="button" data-zoom-out aria-label={L.zoomOut} disabled>−</button>
+			<span class="flipbook-zoom-level" data-zoom-level>100%</span>
+			<button class="flipbook-zoom-btn" type="button" data-zoom-in aria-label={L.zoomIn}>+</button>
 		</div>
 
 		<button class="flipbook-arrow flipbook-next" type="button" data-next aria-label={L.next}>
@@ -150,7 +162,27 @@ const L = {
 		max-height: calc(100svh - 12rem);
 		margin-inline: auto;
 		user-select: none;
-		touch-action: pan-y pinch-zoom;
+		overflow: hidden;
+	}
+
+	.flipbook-zoom-layer {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transform-origin: center center;
+		will-change: transform;
+		cursor: grab;
+	}
+
+	.flipbook-zoom-layer:active {
+		cursor: grabbing;
+	}
+
+	/* When not zoomed, don't interfere with page-turn hit areas */
+	.flipbook-zoom-layer[data-scale="1"] {
+		pointer-events: none;
 	}
 
 	.flipbook-page {
@@ -160,10 +192,55 @@ const L = {
 		object-fit: contain;
 		filter: drop-shadow(0 18px 32px rgba(20, 26, 63, 0.18));
 		transition: opacity 160ms var(--ease-out);
+		pointer-events: none;
 	}
 
 	.flipbook-page.is-loading {
 		opacity: 0.35;
+	}
+
+	/* Zoom controls */
+	.flipbook-zoom-controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+	}
+
+	.flipbook-zoom-btn {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 1px solid var(--border-brand);
+		border-radius: var(--radius-pill);
+		background: var(--surface-card);
+		color: var(--text-brand);
+		font-size: 1.25rem;
+		font-weight: var(--fw-bold);
+		line-height: 1;
+		cursor: pointer;
+		transition: background var(--transition), color var(--transition), opacity var(--transition);
+	}
+
+	.flipbook-zoom-btn:hover:not(:disabled) {
+		background: var(--surface-navy);
+		color: var(--text-on-navy);
+	}
+
+	.flipbook-zoom-btn:disabled {
+		opacity: 0.25;
+		cursor: default;
+	}
+
+	.flipbook-zoom-level {
+		font-size: var(--text-sm);
+		font-weight: var(--fw-semibold);
+		color: var(--text-brand);
+		min-width: 3.5rem;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.flipbook-hit {
@@ -343,6 +420,10 @@ const L = {
 			object-position: var(--flipbook-side, center);
 		}
 
+		.flipbook-zoom-controls {
+			margin-top: var(--space-1);
+		}
+
 		.flipbook-arrow {
 			--flipbook-arrow: 2.75rem;
 			position: absolute;
@@ -458,9 +539,126 @@ const L = {
 		const fsButton = root.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
 		const fsLabel = root.querySelector<HTMLElement>('[data-fullscreen-label]')!;
 		const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+		const zoomLayer = root.querySelector<HTMLElement>('[data-zoom-layer]')!;
+		const zoomInBtn = root.querySelector<HTMLButtonElement>('[data-zoom-in]')!;
+		const zoomOutBtn = root.querySelector<HTMLButtonElement>('[data-zoom-out]')!;
+		const zoomLevelEl = root.querySelector<HTMLElement>('[data-zoom-level]')!;
 		const narrow = window.matchMedia('(max-width: 759px)');
 		const src = (sheet: number) => `${base}/${String(sheet + 1).padStart(2, '0')}.webp`;
 		const cache = new Map<number, HTMLImageElement>();
+
+		// ── Zoom state ──
+		const ZOOM_STEPS = [1, 1.5, 2, 3];
+		let zoomIndex = 0;
+		let panX = 0;
+		let panY = 0;
+
+		function applyZoom() {
+			const scale = ZOOM_STEPS[zoomIndex];
+			zoomLayer.dataset.scale = String(scale);
+			zoomLayer.style.transform = `scale(${scale}) translate(${panX / scale}px, ${panY / scale}px)`;
+			zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
+			zoomInBtn.disabled = zoomIndex >= ZOOM_STEPS.length - 1;
+			zoomOutBtn.disabled = zoomIndex === 0;
+			// Hit areas only work when not zoomed
+			root.querySelectorAll<HTMLElement>('.flipbook-hit').forEach((h) => {
+				h.style.pointerEvents = scale === 1 ? '' : 'none';
+			});
+		}
+
+		function clampPan(scale: number, dx: number, dy: number): [number, number] {
+			const r = stage.getBoundingClientRect();
+			const maxX = (r.width * (scale - 1)) / 2;
+			const maxY = (r.height * (scale - 1)) / 2;
+			return [Math.max(-maxX, Math.min(maxX, dx)), Math.max(-maxY, Math.min(maxY, dy))];
+		}
+
+		function resetZoom() {
+			zoomIndex = 0;
+			panX = 0;
+			panY = 0;
+			applyZoom();
+		}
+
+		zoomInBtn.addEventListener('click', () => {
+			if (zoomIndex < ZOOM_STEPS.length - 1) { zoomIndex++; applyZoom(); }
+		}, { signal });
+
+		zoomOutBtn.addEventListener('click', () => {
+			if (zoomIndex > 0) { zoomIndex--; [panX, panY] = clampPan(ZOOM_STEPS[zoomIndex], panX, panY); applyZoom(); }
+		}, { signal });
+
+		// Double-click / double-tap: toggle 1× ↔ 2×
+		let lastTap = 0;
+		stage.addEventListener('dblclick', () => {
+			zoomIndex = zoomIndex === 0 ? 2 : 0;
+			panX = 0; panY = 0;
+			applyZoom();
+		}, { signal });
+		stage.addEventListener('touchstart', (e) => {
+			if (e.touches.length !== 1) return;
+			const now = Date.now();
+			if (now - lastTap < 320) {
+				zoomIndex = zoomIndex === 0 ? 2 : 0;
+				panX = 0; panY = 0;
+				applyZoom();
+			}
+			lastTap = now;
+		}, { passive: true, signal });
+
+		// Mouse drag pan when zoomed
+		let dragStartX = 0, dragStartY = 0, dragPanX = 0, dragPanY = 0, dragging = false;
+		zoomLayer.addEventListener('mousedown', (e) => {
+			if (ZOOM_STEPS[zoomIndex] === 1) return;
+			dragging = true;
+			dragStartX = e.clientX; dragStartY = e.clientY;
+			dragPanX = panX; dragPanY = panY;
+			e.preventDefault();
+		}, { signal });
+		window.addEventListener('mousemove', (e) => {
+			if (!dragging) return;
+			const scale = ZOOM_STEPS[zoomIndex];
+			[panX, panY] = clampPan(scale, dragPanX + e.clientX - dragStartX, dragPanY + e.clientY - dragStartY);
+			applyZoom();
+		}, { signal });
+		window.addEventListener('mouseup', () => { dragging = false; }, { signal });
+
+		// Touch pan + pinch-to-zoom
+		let lastDist = 0, lastPinchScale = 1;
+		let touchPanStartX = 0, touchPanStartY = 0, touchPanOriginX = 0, touchPanOriginY = 0;
+		stage.addEventListener('touchstart', (e) => {
+			if (e.touches.length === 2) {
+				const dx = e.touches[0].clientX - e.touches[1].clientX;
+				const dy = e.touches[0].clientY - e.touches[1].clientY;
+				lastDist = Math.hypot(dx, dy);
+				lastPinchScale = ZOOM_STEPS[zoomIndex];
+			} else if (e.touches.length === 1 && ZOOM_STEPS[zoomIndex] > 1) {
+				touchPanStartX = e.touches[0].clientX;
+				touchPanStartY = e.touches[0].clientY;
+				touchPanOriginX = panX;
+				touchPanOriginY = panY;
+			}
+		}, { passive: true, signal });
+		stage.addEventListener('touchmove', (e) => {
+			if (e.touches.length === 2) {
+				e.preventDefault();
+				const dx = e.touches[0].clientX - e.touches[1].clientX;
+				const dy = e.touches[0].clientY - e.touches[1].clientY;
+				const dist = Math.hypot(dx, dy);
+				const rawScale = lastPinchScale * (dist / lastDist);
+				const target = ZOOM_STEPS.reduce((a, b) => Math.abs(b - rawScale) < Math.abs(a - rawScale) ? b : a);
+				zoomIndex = ZOOM_STEPS.indexOf(target);
+				[panX, panY] = clampPan(target, panX, panY);
+				applyZoom();
+			} else if (e.touches.length === 1 && ZOOM_STEPS[zoomIndex] > 1) {
+				e.preventDefault();
+				const scale = ZOOM_STEPS[zoomIndex];
+				[panX, panY] = clampPan(scale,
+					touchPanOriginX + e.touches[0].clientX - touchPanStartX,
+					touchPanOriginY + e.touches[0].clientY - touchPanStartY);
+				applyZoom();
+			}
+		}, { passive: false, signal });
 
 		let views = buildViews(sheets, narrow.matches);
 		let index = 0;
@@ -512,7 +710,7 @@ const L = {
 			}
 		}
 
-		const go = (step: number) => show(index + step);
+		const go = (step: number) => { resetZoom(); show(index + step); };
 		prevButtons.forEach((b) => b.addEventListener('click', () => go(-1), { signal }));
 		nextButtons.forEach((b) => b.addEventListener('click', () => go(1), { signal }));
 		range.addEventListener('input', () => show(viewForPage(Number(range.value))), { signal });
@@ -537,7 +735,7 @@ const L = {
 			{ signal },
 		);
 
-		// Swipe on touch screens.
+		// Swipe on touch screens — only when not zoomed.
 		let startX = 0;
 		let startY = 0;
 		stage.addEventListener(
@@ -552,7 +750,8 @@ const L = {
 		stage.addEventListener(
 			'touchend',
 			(event) => {
-				if (event.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.05) return;
+				if (event.changedTouches.length !== 1) return;
+				if (ZOOM_STEPS[zoomIndex] > 1) return; // panning, not turning
 				const dx = event.changedTouches[0].clientX - startX;
 				const dy = event.changedTouches[0].clientY - startY;
 				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);

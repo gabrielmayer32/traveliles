@@ -41,7 +41,7 @@ const hasPartenaires = (await getCollection('partenaires')).some((p) => p.data.p
 					</span>
 				</button>
 			</div>
-			<a class="nav-link" href={magazineHref}>{t('nav.magazine', locale)}</a>
+			<a class="nav-link nav-magazine" href={magazineHref}>{t('nav.magazine', locale)}</a>
 			{locale === 'fr' && hasPartenaires && <a class="nav-link" href="/partenaires">Partenaires</a>}
 			<a class="nav-link" href={localizedPath('/a-propos', locale) === '/en/a-propos' ? '/en/about' : '/a-propos'}>{t('nav.about', locale)}</a>
 			<a class="nav-link" href={localizedPath('/contact', locale)}>{t('nav.contact', locale)}</a>
@@ -250,6 +250,23 @@ const hasPartenaires = (await getCollection('partenaires')).some((p) => p.data.p
 
 	.nav-link:hover {
 		color: var(--navy);
+	}
+
+	/* Magazine : encadré navy pour qu'il ressorte du menu, plus lisible */
+	.nav-magazine {
+		color: var(--white);
+		background: var(--navy);
+		border: 1px solid var(--navy);
+		border-radius: var(--radius);
+		padding: 0.35em 0.9em;
+		border-bottom: 1px solid var(--navy);
+		font-weight: var(--fw-semibold);
+	}
+
+	.nav-magazine:hover {
+		background: var(--navy-900);
+		border-color: var(--navy-900);
+		color: var(--white);
 	}
 
 	.rubriques-trigger[aria-expanded="true"] {
