@@ -6,7 +6,7 @@ cover: /images/uploads/La machine à vapeur, sentinelle des jardins de L'Aventur
 excerpt: ''
 author: Travel-Îles
 tags: []
-published: false
+published: true
 ---
 
 _Completely reimagined in 2026, the Beau Plan museum invites families to rediscover Mauritius during the festive holidays_

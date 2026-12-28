@@ -12,7 +12,7 @@ tags:
   - Histoire de l'ile Maurice
   - Patrimoine
   - Fabrication du sucre
-published: false
+published: true
 ---
 
 _Entièrement repensé en 2026, le musée de Beau Plan invite les familles à redécouvrir Maurice pendant les fêtes_
