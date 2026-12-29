@@ -33,6 +33,7 @@ export const ICONS: Record<string, IconDef> = {
 		],
 		f: ['M9.8 15V8.5L15.5 12z'],
 	},
+	tiktok: { s: ['M9 12a4 4 0 1 0 4 4V2h3.5A5 5 0 0 0 21 6.5V10a8.5 8.5 0 0 1-4.5-1.5'] },
 	play: { f: ['M7 4v16l13-8z'] },
 	share: { s: ['M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8', 'm16 6-4-4-4 4', 'M12 2v13'] },
 	link: {
