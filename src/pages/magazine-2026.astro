@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Flipbook from '../components/Flipbook.astro';
+import ShareBar from '../components/ShareBar.astro';
 
 const title = 'Le bilan 2026';
+const shareUrl = new URL('/magazine-2026/', Astro.site).href;
+const shareImage = new URL('/magazine/2026/og-fr.jpg', Astro.site).href;
 ---
 
 <BaseLayout
@@ -28,6 +31,10 @@ const title = 'Le bilan 2026';
 			pdfHref="/magazine/2026/Travel-Iles_Bilan-2026.pdf"
 			title={`Travel-Îles — ${title}`}
 		/>
+
+		<div class="magazine-share">
+			<ShareBar url={shareUrl} title={`Travel-Îles — ${title}`} image={shareImage} locale="fr" />
+		</div>
 	</section>
 </BaseLayout>
 
@@ -43,6 +50,10 @@ const title = 'Le bilan 2026';
 		gap: var(--space-4);
 		max-width: var(--prose-width);
 		margin-bottom: var(--space-10);
+	}
+
+	.magazine-share {
+		margin-top: var(--space-8);
 	}
 
 	.magazine-intro {

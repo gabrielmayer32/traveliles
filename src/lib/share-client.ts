@@ -62,9 +62,13 @@ export function initShare() {
 	(window as any).__shareReady = true;
 
 	const canNative = typeof navigator.share === 'function';
-	document.querySelectorAll<HTMLElement>('[data-share-native]').forEach((el) => {
-		el.hidden = !canNative;
-	});
+	const revealNative = () =>
+		document.querySelectorAll<HTMLElement>('[data-share-native]').forEach((el) => {
+			el.hidden = !canNative;
+		});
+	revealNative();
+	// Client-side navigation swaps the page without running this script again.
+	document.addEventListener('astro:page-load', revealNative);
 
 	document.addEventListener('click', async (event) => {
 		const el = (event.target as Element).closest<HTMLElement>('[data-share-popup], [data-share-copy], [data-share-native], [data-share-trigger]');
